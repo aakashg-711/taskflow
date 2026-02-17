@@ -1,0 +1,2674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>TaskFlow – Task Manager</title>
+    <meta name="description" content="Privacy-first task manager. No signup, no cloud, no tracking.">
+    <meta name="theme-color" content="#0d6efd">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TaskFlow">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" sizes="16x16"  href="icons/icon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32"  href="icons/icon-32x32.png">
+    <link rel="icon" type="image/png" sizes="48x48"  href="icons/icon-48x48.png">
+
+    <!-- Apple touch icons -->
+    <link rel="apple-touch-icon" sizes="128x128" href="icons/icon-128x128.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192x192.png">
+
+    <!-- SortableJS for drag & drop -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-primary: #f8f9fa;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #e9ecef;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --accent: #0d6efd;
+            --accent-hover: #0b5ed7;
+            --success: #198754;
+            --border: #dee2e6;
+            --shadow: rgba(0, 0, 0, 0.05);
+            --tag-bg: #e7f1ff;
+            --tag-text: #084298;
+            --warning: #dc3545;
+            --priority-high: #dc3545;
+            --priority-medium: #ffc107;
+            --priority-low: #198754;
+        }
+
+        body.dark-mode {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --bg-tertiary: #3a3a3a;
+            --text-primary: #e4e4e4;
+            --text-secondary: #a0a0a0;
+            --accent: #4a9eff;
+            --accent-hover: #6bb0ff;
+            --success: #28a745;
+            --border: #4a4a4a;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --tag-bg: #1e3a5f;
+            --tag-text: #89b4e8;
+            --warning: #e74c3c;
+            --priority-high: #e74c3c;
+            --priority-medium: #f39c12;
+            --priority-low: #28a745;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: var(--bg-secondary);
+            border-bottom: 2px solid var(--border);
+            padding: 20px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px var(--shadow);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .header-content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: -0.5px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .dark-mode-toggle {
+            padding: 8px 12px;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: background 0.2s, border-color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+        }
+
+        .dark-mode-toggle:hover {
+            background: var(--border);
+        }
+
+        .print-btn, .export-btn {
+            padding: 8px 16px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .print-btn:hover, .export-btn:hover {
+            background: #157347;
+        }
+
+        .export-btn {
+            background: var(--accent);
+        }
+
+        .export-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .panel {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 12px var(--shadow);
+            border: 1px solid var(--border);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            padding: 15px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            transition: background-color 0.3s;
+            animation: slideDown 0.3s ease;
+        }
+
+        .stat-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .quick-add-section {
+            margin-bottom: 20px;
+        }
+
+        .quick-add-wrapper {
+            position: relative;
+        }
+
+        .quick-add-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: all 0.3s;
+        }
+
+        .quick-add-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+
+        /* Visual feedback when input is focused via Alt+N */
+        .quick-add-input.keyboard-focused {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.2);
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.2); }
+            50% { box-shadow: 0 0 0 6px rgba(13, 110, 253, 0.3); }
+        }
+
+        .quick-add-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        /* NEW: Live preview of parsed task */
+        .quick-add-preview {
+            position: absolute;
+            bottom: -25px;
+            left: 0;
+            right: 0;
+            font-size: 11px;
+            color: var(--text-secondary);
+            padding: 4px 8px;
+            display: none;
+        }
+
+        .quick-add-preview.active {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .quick-add-preview .preview-priority {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-right: 6px;
+        }
+
+        .preview-priority.high {
+            background: var(--priority-high);
+            color: white;
+        }
+
+        .preview-priority.medium {
+            background: var(--priority-medium);
+            color: white;
+        }
+
+        .preview-priority.low {
+            background: var(--priority-low);
+            color: white;
+        }
+
+        .quick-add-hint {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 30px;
+            padding-left: 4px;
+        }
+
+        .input-section {
+            background: var(--bg-tertiary);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            transition: background-color 0.3s;
+        }
+
+        .input-section.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        .priority-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+
+        .priority-selector label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .priority-btn {
+            padding: 6px 12px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+
+        .priority-btn.high {
+            border-color: var(--priority-high);
+            color: var(--priority-high);
+        }
+
+        .priority-btn.high.active {
+            background: var(--priority-high);
+            color: white;
+        }
+
+        .priority-btn.medium {
+            border-color: var(--priority-medium);
+            color: var(--priority-medium);
+        }
+
+        .priority-btn.medium.active {
+            background: var(--priority-medium);
+            color: white;
+        }
+
+        .priority-btn.low {
+            border-color: var(--priority-low);
+            color: var(--priority-low);
+        }
+
+        .priority-btn.low.active {
+            background: var(--priority-low);
+            color: white;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 12px;
+            font-family: inherit;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .subtasks-section {
+            margin: 12px 0;
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+        }
+
+        .subtasks-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .subtasks-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .add-subtask-btn {
+            padding: 4px 10px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .add-subtask-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .subtask-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            margin-bottom: 6px;
+            transition: all 0.2s;
+        }
+
+        .subtask-item:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .subtask-checkbox {
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .subtask-text {
+            flex: 1;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .subtask-item.completed .subtask-text {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .subtask-delete {
+            padding: 2px 6px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            opacity: 0.5;
+            transition: opacity 0.2s;
+        }
+
+        .subtask-delete:hover {
+            opacity: 1;
+        }
+
+        .subtask-input-wrapper {
+            display: none;
+            margin-top: 8px;
+        }
+
+        .subtask-input-wrapper.active {
+            display: flex;
+            gap: 6px;
+        }
+
+        .subtask-input {
+            flex: 1;
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 13px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .subtask-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .subtask-save-btn {
+            padding: 6px 12px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .subtask-cancel-btn {
+            padding: 6px 12px;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .subtask-progress {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .search-section {
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .filter-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            transition: background-color 0.3s;
+        }
+
+        .filter-label {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .filter-tag, .priority-filter {
+            padding: 6px 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-primary);
+        }
+
+        .filter-tag:hover, .priority-filter:hover {
+            background: var(--border);
+        }
+
+        .filter-tag.active, .priority-filter.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .priority-filter.high {
+            border-color: var(--priority-high);
+            color: var(--priority-high);
+        }
+
+        .priority-filter.high.active {
+            background: var(--priority-high);
+            color: white;
+        }
+
+        .priority-filter.medium {
+            border-color: var(--priority-medium);
+            color: var(--priority-medium);
+        }
+
+        .priority-filter.medium.active {
+            background: var(--priority-medium);
+            color: white;
+        }
+
+        .priority-filter.low {
+            border-color: var(--priority-low);
+            color: var(--priority-low);
+        }
+
+        .priority-filter.low.active {
+            background: var(--priority-low);
+            color: white;
+        }
+
+        .item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+            border-left: 4px solid var(--border);
+            cursor: move;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .item.priority-high {
+            border-left-color: var(--priority-high);
+        }
+
+        .item.priority-medium {
+            border-left-color: var(--priority-medium);
+        }
+
+        .item.priority-low {
+            border-left-color: var(--priority-low);
+        }
+
+        .item.completed {
+            opacity: 0.7;
+        }
+
+        .item.selected-for-print {
+            background: var(--tag-bg);
+            border-color: var(--accent);
+        }
+
+        .item.sortable-ghost {
+            opacity: 0.4;
+        }
+
+        .item.sortable-drag {
+            opacity: 0.8;
+            box-shadow: 0 5px 15px var(--shadow);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .item-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            flex: 1;
+        }
+
+        .item.completed .item-title {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .print-checkbox {
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+        }
+
+        .item-btn {
+            padding: 4px 8px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .item-btn:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .item-content {
+            margin: 10px 0;
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .item-attachments {
+            margin: 10px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .attachment {
+            max-width: 150px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .attachment img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .attachment-link {
+            display: inline-block;
+            padding: 6px 12px;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            text-decoration: none;
+            color: var(--accent);
+            font-size: 13px;
+        }
+
+        .attachment-link:hover {
+            background: var(--border);
+        }
+
+        .item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tags-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag {
+            padding: 4px 10px;
+            background: var(--tag-bg);
+            color: var(--tag-text);
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .priority-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .priority-badge:hover {
+            transform: scale(1.05);
+        }
+
+        .priority-badge.high {
+            background: var(--priority-high);
+            color: white;
+        }
+
+        .priority-badge.medium {
+            background: var(--priority-medium);
+            color: white;
+        }
+
+        .priority-badge.low {
+            background: var(--priority-low);
+            color: white;
+        }
+
+        .item-timestamps {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .timestamp {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .completed-section {
+            margin-top: 30px;
+        }
+
+        .completed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .completed-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .toggle-icon {
+            font-size: 20px;
+            transition: transform 0.3s;
+        }
+
+        .toggle-icon.rotated {
+            transform: rotate(180deg);
+        }
+
+        .completed-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .print-selection-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--accent);
+            color: white;
+            padding: 15px;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 -2px 10px var(--shadow);
+            z-index: 1000;
+        }
+
+        .print-selection-bar.active {
+            display: flex;
+        }
+
+        .print-selection-info {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .print-selection-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .print-selection-btn {
+            padding: 8px 16px;
+            background: white;
+            color: var(--accent);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .print-selection-btn:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px var(--shadow);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1001;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.info {
+            border-left: 4px solid var(--accent);
+        }
+
+        .toast-message {
+            font-size: 14px;
+        }
+
+        .toast-action {
+            padding: 4px 12px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .toast-action:hover {
+            background: var(--accent-hover);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-section {
+            margin-bottom: 20px;
+        }
+
+        .modal-section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #157347;
+        }
+
+        textarea.import-area {
+            width: 100%;
+            min-height: 200px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 13px;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            resize: vertical;
+        }
+
+        .file-input-wrapper {
+            margin-bottom: 12px;
+        }
+
+        .file-input-label {
+            display: inline-block;
+            padding: 8px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .file-input-label:hover {
+            background: var(--bg-tertiary);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .keyboard-shortcuts {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            box-shadow: 0 4px 12px var(--shadow);
+            font-size: 12px;
+            color: var(--text-secondary);
+            z-index: 999;
+            display: none;
+        }
+
+        .keyboard-shortcuts.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .shortcut-item {
+            margin: 4px 0;
+        }
+
+        .shortcut-key {
+            background: var(--bg-tertiary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            margin-right: 8px;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                color: black;
+            }
+
+            header,
+            .search-section,
+            .filter-section,
+            .quick-add-section,
+            .stats-bar,
+            .item-actions,
+            .completed-header,
+            .print-selection-bar,
+            .dark-mode-toggle,
+            .export-btn,
+            .toast,
+            .keyboard-shortcuts {
+                display: none !important;
+            }
+
+            .panel {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+            }
+
+            .item {
+                page-break-inside: avoid;
+                border: 1px solid #ddd;
+                margin-bottom: 10px;
+            }
+
+            .item:not(.selected-for-print) {
+                display: none;
+            }
+
+            .print-header {
+                display: block !important;
+                text-align: center;
+                margin-bottom: 30px;
+                padding-bottom: 20px;
+                border-bottom: 2px solid #333;
+            }
+
+            .print-header h2 {
+                font-size: 24px;
+                margin-bottom: 10px;
+            }
+        }
+
+        .print-header {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .item-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+        /* ── PWA Install Banner ──────────────────────────────── */
+        #pwa-banner {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+            color: #fff;
+            border-radius: 14px;
+            padding: 14px 20px;
+            box-shadow: 0 8px 30px rgba(13,110,253,0.45);
+            display: none;
+            align-items: center;
+            gap: 14px;
+            max-width: 420px;
+            width: calc(100% - 40px);
+            animation: bannerSlide 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+        }
+        #pwa-banner.visible { display: flex; }
+        @keyframes bannerSlide {
+            from { opacity: 0; transform: translateX(-50%) translateY(30px); }
+            to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+        #pwa-banner img { width: 40px; height: 40px; border-radius: 8px; flex-shrink: 0; }
+        #pwa-banner .banner-text { flex: 1; }
+        #pwa-banner .banner-text strong { display: block; font-size: 14px; font-weight: 700; }
+        #pwa-banner .banner-text span { font-size: 12px; opacity: 0.85; }
+        #pwa-banner .banner-install {
+            background: #fff; color: #0d6efd; border: none;
+            border-radius: 8px; padding: 8px 16px;
+            font-size: 13px; font-weight: 700; cursor: pointer;
+            white-space: nowrap; flex-shrink: 0;
+        }
+        #pwa-banner .banner-install:hover { background: #e8f0ff; }
+        #pwa-banner .banner-close {
+            background: transparent; border: none; color: rgba(255,255,255,0.7);
+            font-size: 20px; cursor: pointer; line-height: 1; flex-shrink: 0;
+            padding: 0 2px;
+        }
+        #pwa-banner .banner-close:hover { color: #fff; }
+
+        /* ── Offline indicator ───────────────────────────────── */
+        #offline-toast {
+            display: none; position: fixed; top: 12px; left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b; color: #f1f5f9;
+            padding: 8px 18px; border-radius: 20px;
+            font-size: 13px; font-weight: 500; z-index: 9998;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+        }
+        #offline-toast.show { display: block; }
+
+        /* ── Safe-area padding for notched phones ────────────── */
+        body.pwa-standalone header {
+            padding-top: calc(20px + env(safe-area-inset-top));
+        }
+    </style>
+</head>
+<body>
+    <!-- PWA Install Banner -->
+    <div id="pwa-banner">
+        <img src="icons/icon-48x48.png" alt="TaskFlow">
+        <div class="banner-text">
+            <strong>Install TaskFlow</strong>
+            <span>Works offline · No signup · Free forever</span>
+        </div>
+        <button class="banner-install" id="pwa-install-btn">Install</button>
+        <button class="banner-close" id="pwa-dismiss-btn" aria-label="Dismiss">×</button>
+    </div>
+
+    <!-- Offline indicator -->
+    <div id="offline-toast">📵 You're offline — TaskFlow still works!</div>
+    <div class="print-header">
+        <h2>TaskFlow - Task List</h2>
+        <p id="printDate"></p>
+    </div>
+
+    <header>
+        <div class="header-content">
+            <div class="logo-title">
+                <img src="icons/icon-48x48.png" alt="TaskFlow" class="logo" onerror="this.style.display='none'">
+                <h1>TaskFlow</h1>
+            </div>
+            <div class="header-actions">
+                <button class="dark-mode-toggle" onclick="toggleDarkMode()" title="Toggle Dark Mode (Ctrl+D)">
+                    <span id="themeIcon">🌙</span>
+                </button>
+                <button class="export-btn" onclick="openExportModal()">
+                    <span>💾</span>
+                    <span>Export</span>
+                </button>
+                <button class="print-btn" onclick="printAllTasks()">
+                    <span>🖨️</span>
+                    <span>Print</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">Tasks</h2>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="stats-bar" id="statsBar">
+                <div class="stat-item">
+                    <div class="stat-value" id="statTotal">0</div>
+                    <div class="stat-label">Total Tasks</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="statPending">0</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="statCompleted">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="statProgress">0%</div>
+                    <div class="stat-label">Progress</div>
+                </div>
+            </div>
+
+            <!-- Quick Add (FIXED) -->
+            <div class="quick-add-section">
+                <div class="quick-add-wrapper">
+                    <input 
+                        type="text" 
+                        class="quick-add-input" 
+                        id="quickAddInput"
+                        placeholder="Quick add task... Try: 'Fix bug !high #work'"
+                        oninput="handleQuickAddInput(event)"
+                        onkeypress="handleQuickAddKeypress(event)"
+                    />
+                    <div class="quick-add-preview" id="quickAddPreview"></div>
+                </div>
+                <div class="quick-add-hint">
+                    💡 Use <strong>!high</strong> <strong>!medium</strong> <strong>!low</strong> for priority • <strong>#tags</strong> for tags • Press <strong>Enter</strong> to add • <strong>Alt+N</strong> to focus from anywhere
+                    <br>Or <a href="#" onclick="toggleDetailedInput(); return false;" style="color: var(--accent);">add with attachments</a>
+                </div>
+            </div>
+
+            <!-- Detailed Input Section -->
+            <div class="input-section" id="inputSection">
+                <input type="text" id="taskTitle" placeholder="Task title..." />
+                <textarea id="taskContent" placeholder="Task description (optional)..."></textarea>
+                
+                <div class="priority-selector">
+                    <label>Priority:</label>
+                    <button class="priority-btn high active" onclick="setPriority('high')" id="priorityHigh">High</button>
+                    <button class="priority-btn medium" onclick="setPriority('medium')" id="priorityMedium">Medium</button>
+                    <button class="priority-btn low" onclick="setPriority('low')" id="priorityLow">Low</button>
+                </div>
+
+                <input type="text" id="taskTags" placeholder="Tags (comma separated, e.g., work, urgent)..." />
+                
+                <div class="file-input-wrapper">
+                    <label class="file-input-label" for="taskAttachment">
+                        📎 Attach Files
+                    </label>
+                    <input type="file" id="taskAttachment" multiple accept="image/*,application/pdf" />
+                    <div id="fileNames" style="margin-top: 8px; font-size: 13px; color: var(--text-secondary);"></div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="addDetailedTask()">Add Task</button>
+                    <button class="btn btn-secondary" onclick="toggleDetailedInput()">Cancel</button>
+                </div>
+            </div>
+
+            <div class="search-section">
+                <input type="text" class="search-input" id="searchInput" 
+                       placeholder="Search tasks... (Ctrl+F)" 
+                       oninput="handleSearch()" />
+            </div>
+
+            <div class="filter-section" id="filterSection">
+                <div class="filter-label">Filters:</div>
+                <div class="filters">
+                    <span class="priority-filter high" onclick="togglePriorityFilter('high')" id="filterHigh">
+                        🔴 High (<span id="countHigh">0</span>)
+                    </span>
+                    <span class="priority-filter medium" onclick="togglePriorityFilter('medium')" id="filterMedium">
+                        🟡 Medium (<span id="countMedium">0</span>)
+                    </span>
+                    <span class="priority-filter low" onclick="togglePriorityFilter('low')" id="filterLow">
+                        🟢 Low (<span id="countLow">0</span>)
+                    </span>
+                    <div id="tagFilters"></div>
+                </div>
+            </div>
+
+            <div id="tasksList"></div>
+
+            <div class="completed-section">
+                <div class="completed-header" onclick="toggleCompleted()">
+                    <h3 class="completed-title">Completed Tasks (<span id="completedCount">0</span>)</h3>
+                    <span class="toggle-icon" id="toggleIcon">▼</span>
+                </div>
+                <div class="completed-list" id="completedTasksList" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="print-selection-bar" id="printSelectionBar">
+        <span class="print-selection-info">
+            <span id="selectedCount">0</span> task(s) selected for printing
+        </span>
+        <div class="print-selection-actions">
+            <button class="print-selection-btn" onclick="printSelectedTasks()">Print Selected</button>
+            <button class="print-selection-btn" onclick="clearPrintSelection()">Clear Selection</button>
+        </div>
+    </div>
+
+    <!-- Export/Import Modal -->
+    <div class="modal" id="exportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Export & Import</h3>
+                <button class="modal-close" onclick="closeExportModal()">×</button>
+            </div>
+
+            <div class="modal-section">
+                <h4 class="modal-section-title">Export Tasks</h4>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="exportAsJSON()">📄 JSON</button>
+                    <button class="btn btn-primary" onclick="exportAsMarkdown()">📝 Markdown</button>
+                    <button class="btn btn-primary" onclick="exportAsText()">📋 Plain Text</button>
+                </div>
+            </div>
+
+            <div class="modal-section">
+                <h4 class="modal-section-title">Import Tasks</h4>
+                <div class="button-group">
+                    <button class="btn btn-success" onclick="document.getElementById('importFile').click()">
+                        📁 Import from File
+                    </button>
+                </div>
+                <input type="file" id="importFile" accept=".json,.txt,.md,.csv" onchange="handleFileImport(event)" />
+                
+                <p style="margin-top: 15px; font-size: 13px; color: var(--text-secondary);">
+                    Or paste JSON/Text/CSV below:
+                </p>
+                <textarea class="import-area" id="importText" placeholder="Paste your tasks here..."></textarea>
+                <div class="button-group" style="margin-top: 10px;">
+                    <button class="btn btn-success" onclick="importFromText()">Import</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Help -->
+    <div class="keyboard-shortcuts" id="keyboardHelp">
+        <div style="font-weight: 600; margin-bottom: 8px;">⌨️ Keyboard Shortcuts</div>
+        <div class="shortcut-item"><span class="shortcut-key">Alt+N</span> Focus quick add</div>
+        <div class="shortcut-item"><span class="shortcut-key">Enter</span> Add task (in quick add)</div>
+        <div class="shortcut-item"><span class="shortcut-key">Alt+F</span> Focus search</div>
+        <div class="shortcut-item"><span class="shortcut-key">Alt+D</span> Toggle dark mode</div>
+        <div class="shortcut-item"><span class="shortcut-key">Alt+E</span> Export tasks</div>
+        <div class="shortcut-item"><span class="shortcut-key">?</span> Show this help</div>
+        <div class="shortcut-item"><span class="shortcut-key">Esc</span> Close dialogs</div>
+    </div>
+
+    <script>
+        // State variables
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        let searchQuery = '';
+        let activeTaskFilters = [];
+        let activePriorityFilters = [];
+        let showCompleted = false;
+        let selectedForPrint = new Set();
+        let darkMode = localStorage.getItem('darkMode') === 'true';
+        let deletedTask = null;
+        let deleteTimeout = null;
+        let currentPriority = 'high';
+
+        // Initialize dark mode on page load
+        if (darkMode) {
+            document.body.classList.add('dark-mode');
+            document.getElementById('themeIcon').textContent = '☀️';
+        }
+
+        // Initialize app
+        renderTasks();
+        updateStats();
+        updateCompletedCount();
+        updatePriorityCounts();
+        initSortable();
+
+        // File attachment listener - FIXED: wrapped in DOMContentLoaded
+        document.addEventListener('DOMContentLoaded', function() {
+            const attachmentInput = document.getElementById('taskAttachment');
+            if (attachmentInput) {
+                attachmentInput.addEventListener('change', function(e) {
+                    const fileNames = Array.from(e.target.files).map(f => f.name).join(', ');
+                    document.getElementById('fileNames').textContent = fileNames ? `Selected: ${fileNames}` : '';
+                });
+            }
+        });
+
+        // Keyboard shortcuts — Alt+key used because browsers reserve Ctrl+N/T/W
+        document.addEventListener('keydown', function(e) {
+
+            // Alt+N  →  focus quick-add (safe alternative to Ctrl+N)
+            if (e.altKey && (e.key === 'n' || e.key === 'N')) {
+                e.preventDefault();
+                focusQuickAdd();
+                return;
+            }
+
+            // Don't trigger shortcuts when typing in inputs (except quick-add)
+            const isTyping = (e.target.tagName === 'INPUT' && e.target.id !== 'quickAddInput') ||
+                              e.target.tagName === 'TEXTAREA';
+            if (isTyping) return;
+
+            // Alt+F  →  search
+            if (e.altKey && (e.key === 'f' || e.key === 'F')) {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+                return;
+            }
+
+            // Alt+D  →  dark mode
+            if (e.altKey && (e.key === 'd' || e.key === 'D')) {
+                e.preventDefault();
+                toggleDarkMode();
+                return;
+            }
+
+            // Alt+E  →  export
+            if (e.altKey && (e.key === 'e' || e.key === 'E')) {
+                e.preventDefault();
+                openExportModal();
+                return;
+            }
+
+            // ?  →  shortcuts help
+            if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                const help = document.getElementById('keyboardHelp');
+                help.classList.toggle('show');
+                setTimeout(() => help.classList.remove('show'), 5000);
+                return;
+            }
+
+            // Esc  →  close modals
+            if (e.key === 'Escape') {
+                closeExportModal();
+                document.getElementById('keyboardHelp').classList.remove('show');
+            }
+        });
+
+        // Focus quick-add with visual pulse
+        function focusQuickAdd() {
+            const input = document.getElementById('quickAddInput');
+            if (input) {
+                input.focus();
+                input.classList.add('keyboard-focused');
+                setTimeout(() => input.classList.remove('keyboard-focused'), 600);
+            }
+        }
+
+        // NEW: Handle live preview while typing
+        function handleQuickAddInput(event) {
+            const text = event.target.value.trim();
+            const preview = document.getElementById('quickAddPreview');
+            
+            if (!text) {
+                preview.classList.remove('active');
+                return;
+            }
+            
+            // Parse to show preview
+            const parsed = parseQuickAdd(text);
+            
+            let previewHTML = '';
+            if (parsed.priority !== 'medium') {
+                previewHTML += `<span class="preview-priority ${parsed.priority}">${parsed.priority}</span>`;
+            }
+            if (parsed.tags.length > 0) {
+                previewHTML += `Tags: ${parsed.tags.map(t => '#' + t).join(' ')}`;
+            }
+            
+            if (previewHTML) {
+                preview.innerHTML = previewHTML;
+                preview.classList.add('active');
+            } else {
+                preview.classList.remove('active');
+            }
+        }
+
+        // NEW: Handle Enter key press
+        function handleQuickAddKeypress(event) {
+            if (event.key === 'Enter' || event.keyCode === 13) {
+                event.preventDefault();
+                addQuickTask();
+            }
+        }
+
+        // NEW: Separated quick add function for clarity
+        function addQuickTask() {
+            const input = document.getElementById('quickAddInput');
+            const text = input.value.trim();
+            
+            if (!text) return;
+            
+            const parsed = parseQuickAdd(text);
+            
+            // Create task
+            const task = {
+                id: Date.now(),
+                title: parsed.title,
+                content: '',
+                tags: parsed.tags,
+                priority: parsed.priority,
+                attachments: [],
+                subtasks: [],
+                completed: false,
+                createdAt: new Date().toISOString(),
+                completedAt: null
+            };
+            
+            tasks.unshift(task);
+            saveTasks();
+            renderTasks();
+            updateStats();
+            updateFilters();
+            
+            input.value = '';
+            document.getElementById('quickAddPreview').classList.remove('active');
+            showToast('✓ Task added with ' + parsed.priority + ' priority', 'success');
+        }
+
+        // IMPROVED: Better priority parsing (case-insensitive)
+        function parseQuickAdd(text) {
+            let title = text;
+            let priority = 'medium';
+            let tags = [];
+            
+            // Extract priority (case-insensitive)
+            const lowerText = text.toLowerCase();
+            if (lowerText.includes('!high') || lowerText.includes('!h')) {
+                priority = 'high';
+                title = title.replace(/!high|!h/gi, '').trim();
+            } else if (lowerText.includes('!medium') || lowerText.includes('!m')) {
+                priority = 'medium';
+                title = title.replace(/!medium|!m/gi, '').trim();
+            } else if (lowerText.includes('!low') || lowerText.includes('!l')) {
+                priority = 'low';
+                title = title.replace(/!low|!l/gi, '').trim();
+            }
+            
+            // Extract tags
+            const tagMatches = title.match(/#[\w-]+/g);
+            if (tagMatches) {
+                tags = tagMatches.map(tag => tag.substring(1));
+                title = title.replace(/#[\w-]+/g, '').trim();
+            }
+            
+            return { title, priority, tags };
+        }
+
+        // Toggle detailed input section
+        function toggleDetailedInput() {
+            const section = document.getElementById('inputSection');
+            section.classList.toggle('active');
+            
+            if (section.classList.contains('active')) {
+                document.getElementById('taskTitle').focus();
+            } else {
+                // Reset form
+                document.getElementById('taskTitle').value = '';
+                document.getElementById('taskContent').value = '';
+                document.getElementById('taskTags').value = '';
+                const attachmentInput = document.getElementById('taskAttachment');
+                if (attachmentInput) attachmentInput.value = '';
+                document.getElementById('fileNames').textContent = '';
+                setPriority('high');
+            }
+        }
+
+        // Set priority for detailed input
+        function setPriority(priority) {
+            currentPriority = priority;
+            
+            document.querySelectorAll('.priority-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            const btn = document.getElementById('priority' + priority.charAt(0).toUpperCase() + priority.slice(1));
+            if (btn) btn.classList.add('active');
+        }
+
+        // Add detailed task with attachments
+        async function addDetailedTask() {
+            const title = document.getElementById('taskTitle').value.trim();
+            
+            if (!title) {
+                showToast('⚠️ Please enter a task title', 'info');
+                return;
+            }
+
+            const content = document.getElementById('taskContent').value.trim();
+            const tagsInput = document.getElementById('taskTags').value.trim();
+            const tags = tagsInput ? tagsInput.split(',').map(t => t.trim()).filter(t => t) : [];
+            
+            // Process attachments
+            const files = document.getElementById('taskAttachment').files;
+            const attachments = [];
+            
+            if (files && files.length > 0) {
+                for (let file of files) {
+                    const reader = new FileReader();
+                    const fileData = await new Promise((resolve) => {
+                        reader.onload = (e) => resolve(e.target.result);
+                        reader.readAsDataURL(file);
+                    });
+                    
+                    attachments.push({
+                        name: file.name,
+                        type: file.type,
+                        size: file.size,
+                        data: fileData
+                    });
+                }
+            }
+
+            const task = {
+                id: Date.now(),
+                title,
+                content,
+                tags,
+                priority: currentPriority,
+                attachments,
+                subtasks: [],
+                completed: false,
+                createdAt: new Date().toISOString(),
+                completedAt: null
+            };
+
+            tasks.unshift(task);
+            saveTasks();
+            renderTasks();
+            updateStats();
+            updateFilters();
+            toggleDetailedInput();
+            
+            showToast('✓ Task added' + (attachments.length > 0 ? ' with attachments' : ''), 'success');
+        }
+
+        // Dark mode toggle
+        function toggleDarkMode() {
+            darkMode = !darkMode;
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', darkMode);
+            
+            const themeIcon = document.getElementById('themeIcon');
+            themeIcon.textContent = darkMode ? '☀️' : '🌙';
+            
+            showToast(darkMode ? '🌙 Dark mode enabled' : '☀️ Light mode enabled', 'info');
+        }
+
+        // Toggle task completion
+        function toggleComplete(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                // Check if all subtasks are completed before allowing completion
+                if (!task.completed && task.subtasks && task.subtasks.length > 0) {
+                    const allSubtasksComplete = task.subtasks.every(st => st.completed);
+                    if (!allSubtasksComplete) {
+                        showToast('⚠️ Complete all subtasks first!', 'info');
+                        return;
+                    }
+                }
+                
+                task.completed = !task.completed;
+                task.completedAt = task.completed ? new Date().toISOString() : null;
+                saveTasks();
+                renderTasks();
+                updateStats();
+                updateCompletedCount();
+                
+                showToast(task.completed ? '✓ Task completed' : '↩️ Task reopened', 'success');
+            }
+        }
+
+        // Subtask functions
+        function showSubtaskInput(taskId) {
+            const input = document.getElementById(`subtask-input-${taskId}`);
+            if (input) {
+                input.classList.add('active');
+                const inputField = input.querySelector('.subtask-input');
+                if (inputField) inputField.focus();
+            }
+        }
+
+        function hideSubtaskInput(taskId) {
+            const input = document.getElementById(`subtask-input-${taskId}`);
+            if (input) {
+                input.classList.remove('active');
+                const inputField = input.querySelector('.subtask-input');
+                if (inputField) inputField.value = '';
+            }
+        }
+
+        function addSubtask(taskId) {
+            const input = document.getElementById(`subtask-input-${taskId}`);
+            const textInput = input.querySelector('.subtask-input');
+            const text = textInput.value.trim();
+            
+            if (!text) {
+                showToast('⚠️ Please enter subtask text', 'info');
+                return;
+            }
+            
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                if (!task.subtasks) {
+                    task.subtasks = [];
+                }
+                
+                task.subtasks.push({
+                    id: Date.now(),
+                    text: text,
+                    completed: false
+                });
+                
+                saveTasks();
+                renderTasks();
+                hideSubtaskInput(taskId);
+                showToast('✓ Subtask added', 'success');
+            }
+        }
+
+        function toggleSubtask(taskId, subtaskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task && task.subtasks) {
+                const subtask = task.subtasks.find(st => st.id === subtaskId);
+                if (subtask) {
+                    subtask.completed = !subtask.completed;
+                    saveTasks();
+                    renderTasks();
+                    
+                    const allComplete = task.subtasks.every(st => st.completed);
+                    if (allComplete && task.subtasks.length > 0) {
+                        showToast('✨ All subtasks complete! You can now complete the main task.', 'success');
+                    }
+                }
+            }
+        }
+
+        function deleteSubtask(taskId, subtaskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task && task.subtasks) {
+                task.subtasks = task.subtasks.filter(st => st.id !== subtaskId);
+                saveTasks();
+                renderTasks();
+                showToast('✓ Subtask removed', 'success');
+            }
+        }
+
+        // Delete task with undo
+        function deleteTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            
+            deletedTask = { ...task };
+            tasks = tasks.filter(t => t.id !== taskId);
+            selectedForPrint.delete(taskId);
+            saveTasks();
+            renderTasks();
+            updateStats();
+            updateCompletedCount();
+            updatePrintSelectionBar();
+            
+            showToastWithUndo('🗑️ Task deleted', undoDelete);
+        }
+
+        // Undo delete
+        function undoDelete() {
+            if (deletedTask) {
+                tasks.unshift(deletedTask);
+                saveTasks();
+                renderTasks();
+                updateStats();
+                updateCompletedCount();
+                deletedTask = null;
+                
+                showToast('↩️ Task restored', 'success');
+            }
+        }
+
+        // Toggle completed section
+        function toggleCompleted() {
+            showCompleted = !showCompleted;
+            document.getElementById('toggleIcon').classList.toggle('rotated');
+            renderTasks();
+        }
+
+        // Handle search
+        function handleSearch() {
+            searchQuery = document.getElementById('searchInput').value.trim();
+            renderTasks();
+        }
+
+        // Update stats
+        function updateStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            const pending = total - completed;
+            const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
+            
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statPending').textContent = pending;
+            document.getElementById('statCompleted').textContent = completed;
+            document.getElementById('statProgress').textContent = progress + '%';
+        }
+
+        // Update completed count
+        function updateCompletedCount() {
+            const count = tasks.filter(t => t.completed).length;
+            document.getElementById('completedCount').textContent = count;
+        }
+
+        // Update priority counts
+        function updatePriorityCounts() {
+            const pending = tasks.filter(t => !t.completed);
+            const highCount = pending.filter(t => t.priority === 'high').length;
+            const mediumCount = pending.filter(t => t.priority === 'medium').length;
+            const lowCount = pending.filter(t => t.priority === 'low').length;
+            
+            document.getElementById('countHigh').textContent = highCount;
+            document.getElementById('countMedium').textContent = mediumCount;
+            document.getElementById('countLow').textContent = lowCount;
+        }
+
+        // Save tasks to localStorage with error handling
+        function saveTasks() {
+            try {
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+            } catch (e) {
+                if (e.name === 'QuotaExceededError') {
+                    showToast('⚠️ Storage full! Please export and clear old tasks.', 'info');
+                } else {
+                    console.error('Error saving tasks:', e);
+                }
+            }
+        }
+
+        // Format date/time
+        function formatDateTime(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Print selection management
+        function togglePrintSelection(taskId) {
+            if (selectedForPrint.has(taskId)) {
+                selectedForPrint.delete(taskId);
+            } else {
+                selectedForPrint.add(taskId);
+            }
+            renderTasks();
+            updatePrintSelectionBar();
+        }
+
+        function clearPrintSelection() {
+            selectedForPrint.clear();
+            renderTasks();
+            updatePrintSelectionBar();
+        }
+
+        function updatePrintSelectionBar() {
+            const bar = document.getElementById('printSelectionBar');
+            const count = selectedForPrint.size;
+            
+            document.getElementById('selectedCount').textContent = count;
+            
+            if (count > 0) {
+                bar.classList.add('active');
+            } else {
+                bar.classList.remove('active');
+            }
+        }
+
+        // Filter management
+        function toggleFilter(tag) {
+            const index = activeTaskFilters.indexOf(tag);
+            
+            if (index > -1) {
+                activeTaskFilters.splice(index, 1);
+            } else {
+                activeTaskFilters.push(tag);
+            }
+
+            renderTasks();
+            updateFilters();
+        }
+
+        function togglePriorityFilter(priority) {
+            const index = activePriorityFilters.indexOf(priority);
+            
+            if (index > -1) {
+                activePriorityFilters.splice(index, 1);
+            } else {
+                activePriorityFilters.push(priority);
+            }
+            
+            const filterBtn = document.getElementById('filter' + priority.charAt(0).toUpperCase() + priority.slice(1));
+            if (filterBtn) filterBtn.classList.toggle('active');
+            
+            renderTasks();
+        }
+
+        function updateFilters() {
+            const allTaskTags = [...new Set(tasks.flatMap(t => t.tags))];
+            const taskFiltersHtml = allTaskTags.map(tag => `
+                <span class="filter-tag ${activeTaskFilters.includes(tag) ? 'active' : ''}" 
+                      onclick="toggleFilter('${tag}')">
+                    #${tag}
+                </span>
+            `).join('');
+            document.getElementById('tagFilters').innerHTML = taskFiltersHtml;
+        }
+
+        // Get filtered tasks
+        function getFilteredTasks() {
+            let filteredTasks = tasks;
+
+            if (activePriorityFilters.length > 0) {
+                filteredTasks = filteredTasks.filter(task => 
+                    activePriorityFilters.includes(task.priority)
+                );
+            }
+
+            if (activeTaskFilters.length > 0) {
+                filteredTasks = filteredTasks.filter(task => 
+                    task.tags.some(tag => activeTaskFilters.includes(tag))
+                );
+            }
+
+            if (searchQuery) {
+                const query = searchQuery.toLowerCase();
+                filteredTasks = filteredTasks.filter(task => {
+                    return task.title.toLowerCase().includes(query) ||
+                           task.content.toLowerCase().includes(query) ||
+                           task.tags.some(tag => tag.toLowerCase().includes(query));
+                });
+            }
+
+            return filteredTasks;
+        }
+
+        // Initialize drag & drop
+        function initSortable() {
+            const pendingList = document.getElementById('tasksList');
+            if (pendingList && typeof Sortable !== 'undefined') {
+                new Sortable(pendingList, {
+                    animation: 150,
+                    ghostClass: 'sortable-ghost',
+                    dragClass: 'sortable-drag',
+                    onEnd: function(evt) {
+                        const filteredTasks = getFilteredTasks().filter(t => !t.completed);
+                        const movedTask = filteredTasks[evt.oldIndex];
+                        filteredTasks.splice(evt.oldIndex, 1);
+                        filteredTasks.splice(evt.newIndex, 0, movedTask);
+                        
+                        const completedTasks = tasks.filter(t => t.completed);
+                        tasks = [...filteredTasks, ...completedTasks];
+                        saveTasks();
+                        
+                        showToast('✓ Task reordered', 'success');
+                    }
+                });
+            }
+        }
+
+        // Render tasks
+        function renderTasks() {
+            let filteredTasks = getFilteredTasks();
+
+            const pendingTasks = filteredTasks.filter(t => !t.completed);
+            const completedTasks = filteredTasks.filter(t => t.completed);
+
+            const pendingContainer = document.getElementById('tasksList');
+            if (pendingTasks.length === 0) {
+                pendingContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">✅</div>
+                        <p>No pending tasks. Great job!</p>
+                    </div>
+                `;
+            } else {
+                pendingContainer.innerHTML = pendingTasks.map(task => renderTask(task)).join('');
+            }
+
+            const completedContainer = document.getElementById('completedTasksList');
+            if (showCompleted && completedTasks.length > 0) {
+                completedContainer.innerHTML = completedTasks.map(task => renderTask(task)).join('');
+                completedContainer.style.display = 'flex';
+            } else {
+                completedContainer.style.display = 'none';
+            }
+            
+            updatePriorityCounts();
+            initSortable();
+        }
+
+        // Render individual task
+        function renderTask(task) {
+            const isSelected = selectedForPrint.has(task.id);
+            const subtasksHtml = task.subtasks && task.subtasks.length > 0 ? `
+                <div class="subtasks-section">
+                    <div class="subtasks-header">
+                        <span class="subtasks-title">📋 Subtasks</span>
+                        <button class="add-subtask-btn" onclick="showSubtaskInput(${task.id})">+ Add</button>
+                    </div>
+                    ${task.subtasks.map(st => `
+                        <div class="subtask-item ${st.completed ? 'completed' : ''}">
+                            <input type="checkbox" 
+                                   class="subtask-checkbox" 
+                                   ${st.completed ? 'checked' : ''} 
+                                   onchange="toggleSubtask(${task.id}, ${st.id})" />
+                            <span class="subtask-text">${st.text}</span>
+                            <button class="subtask-delete" onclick="deleteSubtask(${task.id}, ${st.id})">×</button>
+                        </div>
+                    `).join('')}
+                    <div class="subtask-progress">
+                        ${task.subtasks.filter(st => st.completed).length} of ${task.subtasks.length} completed
+                    </div>
+                    <div class="subtask-input-wrapper" id="subtask-input-${task.id}">
+                        <input type="text" class="subtask-input" placeholder="New subtask..." onkeypress="if(event.key==='Enter') addSubtask(${task.id})" />
+                        <button class="subtask-save-btn" onclick="addSubtask(${task.id})">Add</button>
+                        <button class="subtask-cancel-btn" onclick="hideSubtaskInput(${task.id})">×</button>
+                    </div>
+                </div>
+            ` : `
+                <div class="subtasks-section" style="padding: 8px 12px;">
+                    <button class="add-subtask-btn" onclick="showSubtaskInput(${task.id})" style="font-size: 12px;">
+                        + Add subtasks
+                    </button>
+                    <div class="subtask-input-wrapper" id="subtask-input-${task.id}">
+                        <input type="text" class="subtask-input" placeholder="New subtask..." onkeypress="if(event.key==='Enter') addSubtask(${task.id})" />
+                        <button class="subtask-save-btn" onclick="addSubtask(${task.id})">Add</button>
+                        <button class="subtask-cancel-btn" onclick="hideSubtaskInput(${task.id})">×</button>
+                    </div>
+                </div>
+            `;
+            
+            return `
+                <div class="item priority-${task.priority} ${task.completed ? 'completed' : ''} ${isSelected ? 'selected-for-print' : ''}" data-task-id="${task.id}">
+                    <div class="item-header">
+                        <div class="item-title">${task.title}</div>
+                        <div class="item-actions">
+                            <input type="checkbox" class="print-checkbox" 
+                                   ${isSelected ? 'checked' : ''} 
+                                   onchange="togglePrintSelection(${task.id})"
+                                   title="Select for printing" />
+                            <button class="item-btn" onclick="toggleComplete(${task.id})" title="${task.completed ? 'Reopen' : 'Complete'}">
+                                ${task.completed ? '↩️' : '✓'}
+                            </button>
+                            <button class="item-btn" onclick="deleteTask(${task.id})" title="Delete">🗑️</button>
+                        </div>
+                    </div>
+                    ${task.content ? `<div class="item-content">${task.content}</div>` : ''}
+                    ${task.attachments && task.attachments.length > 0 ? renderAttachments(task.attachments) : ''}
+                    ${subtasksHtml}
+                    <div class="item-footer">
+                        <div class="tags-list">
+                            <span class="priority-badge ${task.priority}" onclick="togglePriorityFilter('${task.priority}')" title="Filter by ${task.priority}">${task.priority}</span>
+                            ${task.tags.map(tag => `<span class="tag" onclick="toggleFilter('${tag}')" title="Filter by tag">#${tag}</span>`).join('')}
+                        </div>
+                        <div class="item-timestamps">
+                            <span class="timestamp">📅 ${formatDateTime(task.createdAt)}</span>
+                            ${task.completedAt ? `<span class="timestamp">✅ ${formatDateTime(task.completedAt)}</span>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render attachments
+        function renderAttachments(attachments) {
+            return `
+                <div class="item-attachments">
+                    ${attachments.map(att => {
+                        if (att.type.startsWith('image/')) {
+                            return `<div class="attachment"><img src="${att.data}" alt="${att.name}" /></div>`;
+                        } else {
+                            const sizeMB = (att.size / (1024 * 1024)).toFixed(2);
+                            return `<a href="${att.data}" download="${att.name}" class="attachment-link">📎 ${att.name} (${sizeMB} MB)</a>`;
+                        }
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        // Toast notifications
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span class="toast-message">${message}</span>`;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        function showToastWithUndo(message, undoCallback) {
+            const toast = document.createElement('div');
+            toast.className = 'toast info';
+            toast.innerHTML = `
+                <span class="toast-message">${message}</span>
+                <button class="toast-action" onclick="this.parentElement.remove(); undoDelete()">Undo</button>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 5000);
+        }
+
+        // Export/Import Modal
+        function openExportModal() {
+            document.getElementById('exportModal').classList.add('active');
+        }
+
+        function closeExportModal() {
+            document.getElementById('exportModal').classList.remove('active');
+        }
+
+        // Export as JSON
+        function exportAsJSON() {
+            const dataStr = JSON.stringify(tasks, null, 2);
+            downloadFile(dataStr, 'taskflow-export.json', 'application/json');
+            showToast('✓ Exported as JSON', 'success');
+        }
+
+        // Export as Markdown
+        function exportAsMarkdown() {
+            let md = '# TaskFlow Export\n';
+            md += `*Exported on ${new Date().toLocaleDateString()}*\n\n`;
+            
+            const priorities = ['high', 'medium', 'low'];
+            priorities.forEach(priority => {
+                const priorityTasks = tasks.filter(t => t.priority === priority && !t.completed);
+                if (priorityTasks.length > 0) {
+                    md += `## ${priority.toUpperCase()} Priority\n\n`;
+                    priorityTasks.forEach(task => {
+                        md += `- [ ] ${task.title}`;
+                        if (task.tags.length > 0) {
+                            md += ` ${task.tags.map(t => '#' + t).join(' ')}`;
+                        }
+                        md += '\n';
+                        if (task.content) {
+                            md += `  > ${task.content}\n`;
+                        }
+                        if (task.subtasks && task.subtasks.length > 0) {
+                            task.subtasks.forEach(st => {
+                                md += `  - [${st.completed ? 'x' : ' '}] ${st.text}\n`;
+                            });
+                        }
+                    });
+                    md += '\n';
+                }
+            });
+            
+            const completedTasks = tasks.filter(t => t.completed);
+            if (completedTasks.length > 0) {
+                md += '## Completed\n\n';
+                completedTasks.forEach(task => {
+                    md += `- [x] ${task.title}`;
+                    if (task.tags.length > 0) {
+                        md += ` ${task.tags.map(t => '#' + t).join(' ')}`;
+                    }
+                    md += '\n';
+                    if (task.subtasks && task.subtasks.length > 0) {
+                        task.subtasks.forEach(st => {
+                            md += `  - [x] ${st.text}\n`;
+                        });
+                    }
+                });
+            }
+            
+            downloadFile(md, 'taskflow-export.md', 'text/markdown');
+            showToast('✓ Exported as Markdown', 'success');
+        }
+
+        // Export as plain text
+        function exportAsText() {
+            let text = 'TaskFlow Export\n';
+            text += `Exported on ${new Date().toLocaleDateString()}\n`;
+            text += '='.repeat(50) + '\n\n';
+            
+            const priorities = ['high', 'medium', 'low'];
+            priorities.forEach(priority => {
+                const priorityTasks = tasks.filter(t => t.priority === priority && !t.completed);
+                if (priorityTasks.length > 0) {
+                    text += `${priority.toUpperCase()} PRIORITY:\n`;
+                    priorityTasks.forEach(task => {
+                        text += `  [ ] ${task.title}`;
+                        if (task.tags.length > 0) {
+                            text += ` (${task.tags.map(t => '#' + t).join(', ')})`;
+                        }
+                        text += '\n';
+                        if (task.subtasks && task.subtasks.length > 0) {
+                            task.subtasks.forEach(st => {
+                                text += `      [${st.completed ? '✓' : ' '}] ${st.text}\n`;
+                            });
+                        }
+                    });
+                    text += '\n';
+                }
+            });
+            
+            const completedTasks = tasks.filter(t => t.completed);
+            if (completedTasks.length > 0) {
+                text += 'COMPLETED:\n';
+                completedTasks.forEach(task => {
+                    text += `  [✓] ${task.title}`;
+                    if (task.tags.length > 0) {
+                        text += ` (${task.tags.map(t => '#' + t).join(', ')})`;
+                    }
+                    text += '\n';
+                    if (task.subtasks && task.subtasks.length > 0) {
+                        task.subtasks.forEach(st => {
+                            text += `      [✓] ${st.text}\n`;
+                        });
+                    }
+                });
+            }
+            
+            downloadFile(text, 'taskflow-export.txt', 'text/plain');
+            showToast('✓ Exported as Plain Text', 'success');
+        }
+
+        // Download file helper
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Import from file
+        function handleFileImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = e.target.result;
+                importData(content, file.name);
+            };
+            reader.readAsText(file);
+        }
+
+        // Import from text
+        function importFromText() {
+            const content = document.getElementById('importText').value.trim();
+            if (!content) {
+                showToast('⚠️ Please paste content to import', 'info');
+                return;
+            }
+            importData(content, 'pasted-data');
+        }
+
+        // Import data
+        function importData(content, filename) {
+            try {
+                const imported = JSON.parse(content);
+                if (Array.isArray(imported)) {
+                    const validTasks = imported.filter(t => t.title && t.priority);
+                    if (validTasks.length > 0) {
+                        const newTasks = validTasks.map(t => ({
+                            ...t,
+                            id: Date.now() + Math.random(),
+                            createdAt: t.createdAt || new Date().toISOString(),
+                            subtasks: t.subtasks || []
+                        }));
+                        tasks = [...newTasks, ...tasks];
+                        saveTasks();
+                        renderTasks();
+                        updateStats();
+                        updateFilters();
+                        closeExportModal();
+                        showToast(`✓ Imported ${newTasks.length} tasks`, 'success');
+                        return;
+                    }
+                }
+            } catch (e) {
+                const lines = content.split('\n').filter(l => l.trim());
+                const newTasks = [];
+                
+                lines.forEach(line => {
+                    line = line.trim();
+                    if (line && !line.startsWith('#') && !line.startsWith('=')) {
+                        line = line.replace(/^[-*]\s*\[([ x])\]\s*/, '');
+                        
+                        if (line) {
+                            const parsed = parseQuickAdd(line);
+                            newTasks.push({
+                                id: Date.now() + Math.random(),
+                                title: parsed.title,
+                                content: '',
+                                tags: parsed.tags,
+                                priority: parsed.priority,
+                                attachments: [],
+                                subtasks: [],
+                                completed: false,
+                                createdAt: new Date().toISOString(),
+                                completedAt: null
+                            });
+                        }
+                    }
+                });
+                
+                if (newTasks.length > 0) {
+                    tasks = [...newTasks, ...tasks];
+                    saveTasks();
+                    renderTasks();
+                    updateStats();
+                    updateFilters();
+                    closeExportModal();
+                    showToast(`✓ Imported ${newTasks.length} tasks`, 'success');
+                } else {
+                    showToast('⚠️ No valid tasks found', 'info');
+                }
+            }
+        }
+
+        // Print all tasks functionality
+        function printAllTasks() {
+            document.getElementById('printDate').textContent = new Date().toLocaleString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const allTasks = getFilteredTasks();
+            selectedForPrint.clear();
+            allTasks.forEach(task => selectedForPrint.add(task.id));
+            renderTasks();
+
+            const wasShowingCompleted = showCompleted;
+            if (!wasShowingCompleted) {
+                showCompleted = true;
+                renderTasks();
+            }
+
+            setTimeout(() => {
+                window.print();
+
+                if (!wasShowingCompleted) {
+                    showCompleted = false;
+                }
+                selectedForPrint.clear();
+                renderTasks();
+                updatePrintSelectionBar();
+            }, 100);
+        }
+
+        // Print selected tasks functionality
+        function printSelectedTasks() {
+            if (selectedForPrint.size === 0) {
+                showToast('⚠️ Please select at least one task', 'info');
+                return;
+            }
+
+            document.getElementById('printDate').textContent = new Date().toLocaleString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const wasShowingCompleted = showCompleted;
+            if (!wasShowingCompleted) {
+                showCompleted = true;
+                renderTasks();
+            }
+
+            setTimeout(() => {
+                window.print();
+
+                if (!wasShowingCompleted) {
+                    showCompleted = false;
+                    renderTasks();
+                }
+            }, 100);
+        }
+    </script>
+
+    <!-- ── PWA: Service Worker + Install Logic ───────────────────────────── -->
+    <script>
+    (function () {
+        'use strict';
+
+        // ── Register service worker ───────────────────────────────────────
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => {
+                        // Notify user when a new version is ready
+                        reg.addEventListener('updatefound', () => {
+                            const newWorker = reg.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    showToast('🔄 Update available — refresh to get the latest version', 'info');
+                                }
+                            });
+                        });
+                    })
+                    .catch(err => console.warn('SW registration failed:', err));
+            });
+        }
+
+        // ── Detect standalone (installed) mode ───────────────────────────
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+            || window.navigator.standalone === true;
+        if (isStandalone) {
+            document.body.classList.add('pwa-standalone');
+        }
+
+        // ── Install prompt ────────────────────────────────────────────────
+        let deferredPrompt = null;
+        const banner      = document.getElementById('pwa-banner');
+        const installBtn  = document.getElementById('pwa-install-btn');
+        const dismissBtn  = document.getElementById('pwa-dismiss-btn');
+        const dismissed   = localStorage.getItem('pwa-banner-dismissed') === '1';
+
+        window.addEventListener('beforeinstallprompt', e => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (!isStandalone && !dismissed) {
+                // Show after a short delay so the app feels loaded
+                setTimeout(() => banner.classList.add('visible'), 2500);
+            }
+        });
+
+        installBtn && installBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            banner.classList.remove('visible');
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') showToast('🎉 TaskFlow installed! Check your home screen.', 'success');
+            deferredPrompt = null;
+        });
+
+        dismissBtn && dismissBtn.addEventListener('click', () => {
+            banner.classList.remove('visible');
+            localStorage.setItem('pwa-banner-dismissed', '1');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            banner.classList.remove('visible');
+            showToast('✅ TaskFlow installed successfully!', 'success');
+        });
+
+        // ── iOS install hint (Safari doesn't fire beforeinstallprompt) ────
+        const isIOS    = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+        if (isIOS && isSafari && !isStandalone && !dismissed) {
+            setTimeout(() => {
+                const hint = document.createElement('div');
+                hint.id = 'ios-hint';
+                hint.style.cssText = `
+                    position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+                    background:#1e293b;color:#f1f5f9;border-radius:14px;
+                    padding:14px 18px;font-size:13px;text-align:center;
+                    max-width:320px;width:calc(100% - 40px);z-index:9999;
+                    box-shadow:0 8px 30px rgba(0,0,0,0.4);line-height:1.6;`;
+                hint.innerHTML = `
+                    <strong style="display:block;margin-bottom:4px">Install TaskFlow on iOS</strong>
+                    Tap <strong>Share</strong> <span style="font-size:16px">⎋</span> then
+                    <strong>"Add to Home Screen"</strong>
+                    <br><button onclick="document.getElementById('ios-hint').remove();localStorage.setItem('pwa-banner-dismissed','1')"
+                        style="margin-top:10px;border:1px solid rgba(255,255,255,0.3);background:transparent;
+                               color:#f1f5f9;border-radius:6px;padding:4px 14px;cursor:pointer;font-size:12px;">
+                        Got it
+                    </button>`;
+                document.body.appendChild(hint);
+            }, 3000);
+        }
+
+        // ── Offline / online indicator ────────────────────────────────────
+        const offlineToast = document.getElementById('offline-toast');
+        function updateOnlineStatus() {
+            if (!navigator.onLine) {
+                offlineToast.classList.add('show');
+            } else {
+                offlineToast.classList.remove('show');
+            }
+        }
+        window.addEventListener('online',  updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+        updateOnlineStatus(); // run once on load
+
+    })();
+    </script>
+</body>
+</html>

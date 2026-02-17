@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow – User Guide</title>
+<link rel="icon" href="icons/icon-32x32.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap');
+
+:root {
+    --blue:   #0d6efd;
+    --blue-d: #0b5ed7;
+    --green:  #198754;
+    --red:    #dc3545;
+    --amber:  #ffc107;
+    --bg:     #f8faff;
+    --card:   #ffffff;
+    --text:   #0f172a;
+    --muted:  #64748b;
+    --border: #e2e8f0;
+    --code:   #1e293b;
+    --radius: 12px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+/* ── HERO ────────────────────────────────────────────────────────────────── */
+.hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a6e 60%, #0d6efd 100%);
+    color: #fff;
+    padding: 80px 24px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+.hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 60% 50%, rgba(13,110,253,0.25) 0%, transparent 70%);
+}
+.hero-inner { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; }
+.hero img { width: 80px; height: 80px; border-radius: 20px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4); margin-bottom: 24px; }
+.hero h1 {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: clamp(36px, 6vw, 56px);
+    font-weight: 400;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+}
+.hero p { font-size: 18px; opacity: 0.8; font-weight: 300; margin-bottom: 32px; }
+.hero-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.badge {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px; padding: 5px 14px; font-size: 13px; font-weight: 500;
+    backdrop-filter: blur(8px);
+}
+
+/* ── LAYOUT ──────────────────────────────────────────────────────────────── */
+.wrapper { max-width: 800px; margin: 0 auto; padding: 0 24px 80px; }
+
+/* ── TOC ─────────────────────────────────────────────────────────────────── */
+.toc {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px 32px; margin: 40px 0;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+.toc h2 { font-family: 'DM Serif Display', serif; font-size: 20px; margin-bottom: 16px; font-weight: 400; }
+.toc ol { padding-left: 20px; }
+.toc li { margin: 6px 0; }
+.toc a { color: var(--blue); text-decoration: none; font-weight: 500; }
+.toc a:hover { text-decoration: underline; }
+
+/* ── SECTIONS ────────────────────────────────────────────────────────────── */
+section { margin-top: 56px; }
+section h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(26px, 4vw, 34px);
+    font-weight: 400;
+    margin-bottom: 8px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.section-num {
+    background: var(--blue);
+    color: #fff;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; flex-shrink: 0;
+    font-family: 'DM Sans', sans-serif;
+}
+section > p, section > ul, section > ol {
+    color: var(--muted); margin-top: 12px;
+}
+.divider {
+    height: 1px; background: var(--border);
+    margin: 8px 0 28px;
+}
+
+/* ── CARDS ───────────────────────────────────────────────────────────────── */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-top: 20px; }
+.card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.card-icon { font-size: 28px; margin-bottom: 10px; }
+.card h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* ── STEPS ───────────────────────────────────────────────────────────────── */
+.steps { margin-top: 20px; display: flex; flex-direction: column; gap: 0; }
+.step {
+    display: flex; gap: 20px; align-items: flex-start;
+    padding: 20px 0; border-bottom: 1px solid var(--border);
+}
+.step:last-child { border-bottom: none; }
+.step-num {
+    background: var(--blue); color: #fff;
+    min-width: 32px; height: 32px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; flex-shrink: 0; margin-top: 2px;
+}
+.step-content h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.step-content p  { font-size: 14px; color: var(--muted); }
+
+/* ── KBD / CODE ──────────────────────────────────────────────────────────── */
+kbd {
+    display: inline-block;
+    background: var(--code); color: #e2e8f0;
+    border-radius: 6px; padding: 3px 9px;
+    font-family: 'DM Mono', 'Menlo', monospace;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.3px;
+    border-bottom: 2px solid #000;
+    white-space: nowrap;
+}
+code {
+    background: #f1f5f9; color: #0f172a;
+    padding: 2px 7px; border-radius: 4px;
+    font-size: 13px; font-family: 'DM Mono', 'Menlo', monospace;
+}
+pre {
+    background: var(--code); color: #e2e8f0;
+    border-radius: var(--radius); padding: 20px 24px;
+    margin-top: 16px; overflow-x: auto;
+    font-size: 13px; line-height: 1.6;
+    font-family: 'DM Mono', 'Menlo', monospace;
+}
+pre .comment { color: #94a3b8; }
+pre .key     { color: #7dd3fc; font-weight: 600; }
+pre .val     { color: #86efac; }
+
+/* ── SHORTCUT TABLE ──────────────────────────────────────────────────────── */
+.shortcut-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+.shortcut-table th {
+    text-align: left; font-size: 12px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--muted); padding: 8px 12px;
+    border-bottom: 2px solid var(--border);
+}
+.shortcut-table td {
+    padding: 10px 12px; font-size: 14px;
+    border-bottom: 1px solid var(--border);
+}
+.shortcut-table tr:last-child td { border-bottom: none; }
+.shortcut-table tr:hover td { background: #f8faff; }
+
+/* ── PRIORITY PILLS ──────────────────────────────────────────────────────── */
+.pill {
+    display: inline-block; border-radius: 20px;
+    padding: 3px 12px; font-size: 12px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+}
+.pill.high   { background: #fee2e2; color: #991b1b; }
+.pill.medium { background: #fef9c3; color: #854d0e; }
+.pill.low    { background: #dcfce7; color: #166534; }
+
+/* ── CALLOUT ─────────────────────────────────────────────────────────────── */
+.callout {
+    border-left: 4px solid var(--blue);
+    background: #eff6ff;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 14px 18px; margin-top: 16px;
+    font-size: 14px; color: #1e40af;
+}
+.callout.tip    { border-color: var(--green);  background: #f0fdf4; color: #166534; }
+.callout.warn   { border-color: var(--amber);  background: #fffbeb; color: #854d0e; }
+.callout strong { font-weight: 700; }
+
+/* ── SYNTAX DEMO ─────────────────────────────────────────────────────────── */
+.syntax-demo {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; margin-top: 16px;
+}
+.syntax-row {
+    display: flex; align-items: center; padding: 12px 16px;
+    border-bottom: 1px solid var(--border); gap: 16px;
+    font-size: 14px;
+}
+.syntax-row:last-child { border-bottom: none; }
+.syntax-input { font-family: monospace; color: var(--muted); flex: 1; }
+.syntax-arrow { color: var(--border); font-size: 18px; }
+.syntax-result { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+
+/* ── FOOTER ──────────────────────────────────────────────────────────────── */
+footer {
+    text-align: center; padding: 40px 24px;
+    font-size: 13px; color: var(--muted);
+    border-top: 1px solid var(--border);
+}
+footer a { color: var(--blue); text-decoration: none; }
+
+@media (max-width: 600px) {
+    .card-grid { grid-template-columns: 1fr 1fr; }
+    .step { flex-direction: column; gap: 10px; }
+    .syntax-row { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .syntax-arrow { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── HERO ──────────────────────────────────────────────────────────────── -->
+<div class="hero">
+    <div class="hero-inner">
+        <img src="icons/icon-128x128.png" alt="TaskFlow logo">
+        <h1>TaskFlow User Guide</h1>
+        <p>Everything you need to manage tasks quickly, privately, and offline.</p>
+        <div class="hero-badges">
+            <span class="badge">✓ No signup</span>
+            <span class="badge">✓ Works offline</span>
+            <span class="badge">✓ 100% private</span>
+            <span class="badge">✓ Free forever</span>
+        </div>
+    </div>
+</div>
+
+<div class="wrapper">
+
+<!-- ── TABLE OF CONTENTS ─────────────────────────────────────────────────── -->
+<div class="toc">
+    <h2>Contents</h2>
+    <ol>
+        <li><a href="#overview">What is TaskFlow?</a></li>
+        <li><a href="#quick-start">Quick Start</a></li>
+        <li><a href="#adding-tasks">Adding Tasks</a></li>
+        <li><a href="#priorities">Priorities &amp; Tags</a></li>
+        <li><a href="#subtasks">Subtasks</a></li>
+        <li><a href="#attachments">File Attachments</a></li>
+        <li><a href="#organize">Organising &amp; Filtering</a></li>
+        <li><a href="#shortcuts">Keyboard Shortcuts</a></li>
+        <li><a href="#dark-mode">Dark Mode</a></li>
+        <li><a href="#export">Export &amp; Import</a></li>
+        <li><a href="#print">Printing</a></li>
+        <li><a href="#install">Installing as an App</a></li>
+        <li><a href="#data">Your Data &amp; Privacy</a></li>
+        <li><a href="#tips">Power User Tips</a></li>
+    </ol>
+</div>
+
+
+<!-- ── 1. OVERVIEW ───────────────────────────────────────────────────────── -->
+<section id="overview">
+    <h2><span class="section-num">1</span> What is TaskFlow?</h2>
+    <div class="divider"></div>
+    <p>TaskFlow is a lightweight, privacy-first task manager that lives entirely in your browser. There is no account, no server, no subscription. Your tasks are stored only on your own device.</p>
+
+    <div class="card-grid" style="margin-top:24px">
+        <div class="card">
+            <div class="card-icon">🔒</div>
+            <h3>100 % Private</h3>
+            <p>Nothing ever leaves your device. No analytics, no telemetry, no cloud sync.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">⚡</div>
+            <h3>Instant &amp; Offline</h3>
+            <p>Loads in under a second. Works with no internet connection once installed.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">📱</div>
+            <h3>Install on Any Device</h3>
+            <p>Add to your phone or desktop home screen. Feels like a native app.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">🆓</div>
+            <h3>Free Forever</h3>
+            <p>No trial, no freemium limits, no credit card — ever.</p>
+        </div>
+    </div>
+</section>
+
+
+<!-- ── 2. QUICK START ─────────────────────────────────────────────────────── -->
+<section id="quick-start">
+    <h2><span class="section-num">2</span> Quick Start</h2>
+    <div class="divider"></div>
+    <p>You can start using TaskFlow in under 30 seconds:</p>
+
+    <div class="steps">
+        <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+                <h3>Open TaskFlow</h3>
+                <p>Open <code>index.html</code> in any modern browser, or visit the hosted URL your administrator shared with you.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+                <h3>Click the quick-add bar</h3>
+                <p>The text field at the top says <em>"Quick add task… Try: 'Fix bug !high #work'"</em>. Click it or press <kbd>Alt</kbd>&thinsp;+&thinsp;<kbd>N</kbd>.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+                <h3>Type a task and press Enter</h3>
+                <p>Try typing <code>Buy oat milk !low #shopping</code> and press <kbd>Enter</kbd>. That's it — your first task is created.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+                <h3>Optionally install the app</h3>
+                <p>A banner will appear after a few seconds offering to install TaskFlow as an app on your device. Hit <strong>Install</strong> for the best experience.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ── 3. ADDING TASKS ────────────────────────────────────────────────────── -->
+<section id="adding-tasks">
+    <h2><span class="section-num">3</span> Adding Tasks</h2>
+    <div class="divider"></div>
+    <p>There are two ways to create a task:</p>
+
+    <h3 style="margin-top:20px;font-size:17px;font-weight:600">A. Quick-Add (recommended)</h3>
+    <p style="margin-top:8px;color:var(--muted)">Type in the top bar and press <kbd>Enter</kbd>. You can embed priority and tags right in the text using special syntax — see <a href="#priorities">Section 4</a>.</p>
+
+    <h3 style="margin-top:20px;font-size:17px;font-weight:600">B. Detailed Form</h3>
+    <p style="margin-top:8px;color:var(--muted)">Click <em>"add with attachments"</em> below the quick-add bar to open a full form. The form lets you add:</p>
+    <ul style="margin-top:10px;padding-left:24px;color:var(--muted);display:flex;flex-direction:column;gap:4px">
+        <li>A title and optional description</li>
+        <li>Priority (buttons: High / Medium / Low)</li>
+        <li>Tags (comma-separated)</li>
+        <li>File attachments (images or PDFs)</li>
+    </ul>
+
+    <div class="callout tip" style="margin-top:16px">
+        <strong>Tip:</strong> Tasks added via quick-add appear instantly at the top. The detailed form is best for tasks with notes or attached files.
+    </div>
+</section>
+
+
+<!-- ── 4. PRIORITIES & TAGS ───────────────────────────────────────────────── -->
+<section id="priorities">
+    <h2><span class="section-num">4</span> Priorities &amp; Tags</h2>
+    <div class="divider"></div>
+    <p>The quick-add bar supports a mini-syntax that lets you set priority and add tags without touching your mouse.</p>
+
+    <h3 style="margin-top:22px;font-size:16px;font-weight:600">Priority syntax</h3>
+    <p style="margin-top:8px;color:var(--muted)">Add a <strong>!</strong> flag anywhere in your text:</p>
+
+    <div class="syntax-demo">
+        <div class="syntax-row">
+            <div class="syntax-input">Review PR <strong>!high</strong></div>
+            <div class="syntax-arrow">→</div>
+            <div class="syntax-result"><span class="pill high">High</span> Review PR</div>
+        </div>
+        <div class="syntax-row">
+            <div class="syntax-input">Team standup <strong>!medium</strong></div>
+            <div class="syntax-arrow">→</div>
+            <div class="syntax-result"><span class="pill medium">Medium</span> Team standup</div>
+        </div>
+        <div class="syntax-row">
+            <div class="syntax-input">Read newsletter <strong>!low</strong></div>
+            <div class="syntax-arrow">→</div>
+            <div class="syntax-result"><span class="pill low">Low</span> Read newsletter</div>
+        </div>
+        <div class="syntax-row">
+            <div class="syntax-input">Ship hotfix <strong>!h</strong></div>
+            <div class="syntax-arrow">→</div>
+            <div class="syntax-result"><span class="pill high">High</span> Ship hotfix (shortcut)</div>
+        </div>
+    </div>
+
+    <p style="margin-top:12px;color:var(--muted);font-size:14px">Shortcuts: <code>!h</code> = high &nbsp;·&nbsp; <code>!m</code> = medium &nbsp;·&nbsp; <code>!l</code> = low &nbsp;·&nbsp; Case-insensitive (<code>!HIGH</code> also works)</p>
+
+    <h3 style="margin-top:24px;font-size:16px;font-weight:600">Tag syntax</h3>
+    <p style="margin-top:8px;color:var(--muted)">Prefix any word with <strong>#</strong> to add it as a tag:</p>
+
+    <div class="syntax-demo">
+        <div class="syntax-row">
+            <div class="syntax-input">Buy milk <strong>#shopping</strong></div>
+            <div class="syntax-arrow">→</div>
+            <div class="syntax-result">Task tagged <code>#shopping</code></div>
+        </div>
+        <div class="syntax-row">
+            <div class="syntax-input">Fix login bug !h <strong>#work #urgent</strong></div>
+            <div class="syntax-arrow">→</div>
+            <div class="syntax-result"><span class="pill high">High</span> tagged <code>#work</code> <code>#urgent</code></div>
+        </div>
+    </div>
+
+    <div class="callout" style="margin-top:16px">
+        <strong>Live preview:</strong> As you type, a small preview below the input shows the detected priority and tags so you can confirm before pressing Enter.
+    </div>
+</section>
+
+
+<!-- ── 5. SUBTASKS ────────────────────────────────────────────────────────── -->
+<section id="subtasks">
+    <h2><span class="section-num">5</span> Subtasks</h2>
+    <div class="divider"></div>
+    <p>Break any task into smaller steps using subtasks.</p>
+
+    <div class="steps">
+        <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+                <h3>Open subtasks</h3>
+                <p>Click the <strong>"+ Add subtasks"</strong> button on any task card.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+                <h3>Type and save</h3>
+                <p>Enter the subtask text and press <kbd>Enter</kbd> or click <strong>Add</strong>.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+                <h3>Check off subtasks</h3>
+                <p>Tick each subtask's checkbox as you complete it. Progress shows as <em>"2 of 5 completed"</em>.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+                <h3>Complete the main task</h3>
+                <p>The main task cannot be marked complete until <em>all</em> subtasks are done — this keeps your task list accurate.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ── 6. ATTACHMENTS ─────────────────────────────────────────────────────── -->
+<section id="attachments">
+    <h2><span class="section-num">6</span> File Attachments</h2>
+    <div class="divider"></div>
+    <p>Attach images or PDFs to any task using the detailed form.</p>
+
+    <div class="callout warn">
+        <strong>Storage note:</strong> Attachments are stored as Base64 inside your browser's localStorage. Each browser allows roughly 5–10 MB total. Large images or many PDFs will use this up quickly — keep attachments small or export regularly.
+    </div>
+
+    <div class="steps" style="margin-top:16px">
+        <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+                <h3>Open the detailed form</h3>
+                <p>Click <em>"add with attachments"</em> below the quick-add bar.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+                <h3>Attach files</h3>
+                <p>Click <strong>📎 Attach Files</strong> and select one or more images (JPG, PNG, GIF) or PDF files.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+                <h3>View attachments</h3>
+                <p>Images display inline on the task card. PDFs appear as a download link.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ── 7. ORGANISING ──────────────────────────────────────────────────────── -->
+<section id="organize">
+    <h2><span class="section-num">7</span> Organising &amp; Filtering</h2>
+    <div class="divider"></div>
+
+    <h3 style="font-size:16px;font-weight:600">Search</h3>
+    <p style="margin-top:8px;color:var(--muted)">Type in the search bar (or press <kbd>Alt</kbd>&thinsp;+&thinsp;<kbd>F</kbd>) to instantly filter tasks by title, description, or tag.</p>
+
+    <h3 style="margin-top:22px;font-size:16px;font-weight:600">Priority filters</h3>
+    <p style="margin-top:8px;color:var(--muted)">Click <strong>🔴 High</strong>, <strong>🟡 Medium</strong>, or <strong>🟢 Low</strong> in the filter bar to show only tasks of that priority. Click again to deactivate.</p>
+
+    <h3 style="margin-top:22px;font-size:16px;font-weight:600">Tag filters</h3>
+    <p style="margin-top:8px;color:var(--muted)">Each tag you've used appears as a clickable filter chip. Click any tag chip or click a tag on a task card to filter by it.</p>
+
+    <h3 style="margin-top:22px;font-size:16px;font-weight:600">Drag to reorder</h3>
+    <p style="margin-top:8px;color:var(--muted)">Click and drag any task card to rearrange the order. The new order is saved automatically.</p>
+
+    <h3 style="margin-top:22px;font-size:16px;font-weight:600">Completed tasks</h3>
+    <p style="margin-top:8px;color:var(--muted)">Completed tasks are folded into a collapsible section at the bottom. Click the header to expand or collapse it.</p>
+</section>
+
+
+<!-- ── 8. SHORTCUTS ───────────────────────────────────────────────────────── -->
+<section id="shortcuts">
+    <h2><span class="section-num">8</span> Keyboard Shortcuts</h2>
+    <div class="divider"></div>
+    <p>TaskFlow is designed for keyboard-first use. Press <kbd>?</kbd> any time to see shortcuts in the app.</p>
+
+    <table class="shortcut-table">
+        <thead>
+            <tr>
+                <th>Shortcut</th>
+                <th>Action</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><kbd>Alt</kbd> + <kbd>N</kbd></td>
+                <td>Focus quick-add bar</td>
+                <td>Works from anywhere on the page</td>
+            </tr>
+            <tr>
+                <td><kbd>Enter</kbd></td>
+                <td>Add task</td>
+                <td>When the quick-add bar is focused</td>
+            </tr>
+            <tr>
+                <td><kbd>Alt</kbd> + <kbd>F</kbd></td>
+                <td>Focus search bar</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td><kbd>Alt</kbd> + <kbd>D</kbd></td>
+                <td>Toggle dark mode</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td><kbd>Alt</kbd> + <kbd>E</kbd></td>
+                <td>Open Export / Import modal</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td><kbd>?</kbd></td>
+                <td>Show / hide shortcut cheatsheet</td>
+                <td>Not inside an input field</td>
+            </tr>
+            <tr>
+                <td><kbd>Esc</kbd></td>
+                <td>Close any open modal</td>
+                <td></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="callout warn" style="margin-top:16px">
+        <strong>Why Alt instead of Ctrl?</strong> Shortcuts like <code>Ctrl+N</code> and <code>Ctrl+T</code> are protected by the browser and cannot be overridden by web apps. <code>Alt+key</code> combinations are not reserved and work reliably across all browsers.
+    </div>
+</section>
+
+
+<!-- ── 9. DARK MODE ───────────────────────────────────────────────────────── -->
+<section id="dark-mode">
+    <h2><span class="section-num">9</span> Dark Mode</h2>
+    <div class="divider"></div>
+    <p>Click the <strong>🌙</strong> button in the top-right corner, or press <kbd>Alt</kbd>&thinsp;+&thinsp;<kbd>D</kbd>, to switch between light and dark themes. Your preference is saved and remembered on your next visit.</p>
+</section>
+
+
+<!-- ── 10. EXPORT ─────────────────────────────────────────────────────────── -->
+<section id="export">
+    <h2><span class="section-num">10</span> Export &amp; Import</h2>
+    <div class="divider"></div>
+    <p>Press <kbd>Alt</kbd>&thinsp;+&thinsp;<kbd>E</kbd> or click the <strong>💾 Export</strong> button to open the Export &amp; Import panel.</p>
+
+    <h3 style="margin-top:20px;font-size:16px;font-weight:600">Export formats</h3>
+    <div class="card-grid" style="margin-top:12px">
+        <div class="card">
+            <div class="card-icon">📄</div>
+            <h3>JSON</h3>
+            <p>Full data export including subtasks, attachments (as Base64), timestamps. Use to back up or transfer to another device.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">📝</div>
+            <h3>Markdown</h3>
+            <p>Tasks as <code>- [ ] Title #tag</code> lists. Great for pasting into Notion, Obsidian, or GitHub.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">📋</div>
+            <h3>Plain Text</h3>
+            <p>Simple text file grouped by priority. Easy to read and share in any app.</p>
+        </div>
+    </div>
+
+    <h3 style="margin-top:24px;font-size:16px;font-weight:600">Import</h3>
+    <p style="margin-top:8px;color:var(--muted)">You can import a previously exported JSON file, or paste Markdown / plain-text task lists directly into the text area. Imported tasks are merged with your existing tasks (not replaced).</p>
+
+    <div class="callout tip" style="margin-top:12px">
+        <strong>Backup tip:</strong> Export to JSON once a week and save it to your cloud drive of choice. This is your safety net if you ever clear your browser data.
+    </div>
+</section>
+
+
+<!-- ── 11. PRINTING ───────────────────────────────────────────────────────── -->
+<section id="print">
+    <h2><span class="section-num">11</span> Printing</h2>
+    <div class="divider"></div>
+    <p>TaskFlow has a clean print layout with no buttons or chrome.</p>
+
+    <div class="steps">
+        <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+                <h3>Select tasks (optional)</h3>
+                <p>Tick the small checkbox on any task cards you want to include. A bar at the bottom shows how many are selected.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+                <h3>Print</h3>
+                <p>Click <strong>🖨️ Print</strong> in the header to print <em>all</em> visible tasks, or click <strong>Print Selected</strong> in the bottom bar to print only your chosen tasks.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ── 12. INSTALL ────────────────────────────────────────────────────────── -->
+<section id="install">
+    <h2><span class="section-num">12</span> Installing as an App</h2>
+    <div class="divider"></div>
+    <p>TaskFlow is a Progressive Web App (PWA). Installing it gives you a native-like experience: home screen icon, full-screen mode, and offline access.</p>
+
+    <div class="card-grid" style="margin-top:20px">
+        <div class="card">
+            <div class="card-icon">🤖</div>
+            <h3>Android (Chrome / Edge)</h3>
+            <p>An <strong>Install</strong> banner appears automatically. Tap it, or tap the browser menu → <em>"Add to home screen"</em>.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">🍎</div>
+            <h3>iPhone / iPad (Safari)</h3>
+            <p>Tap the <strong>Share</strong> button <span style="font-size:16px">⎋</span> → scroll down → <em>"Add to Home Screen"</em> → <em>Add</em>.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">💻</div>
+            <h3>Desktop (Chrome / Edge)</h3>
+            <p>Click the install icon <strong>⊕</strong> in the address bar, or open the browser menu → <em>"Install TaskFlow"</em>.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">🦊</div>
+            <h3>Firefox</h3>
+            <p>Firefox does not support PWA install. Bookmark the page and use it as a regular tab — it still works offline.</p>
+        </div>
+    </div>
+
+    <div class="callout" style="margin-top:20px">
+        <strong>Offline use:</strong> Once installed (or visited once in a supporting browser), TaskFlow caches itself locally. You can open and use it with no internet connection.
+    </div>
+</section>
+
+
+<!-- ── 13. DATA & PRIVACY ─────────────────────────────────────────────────── -->
+<section id="data">
+    <h2><span class="section-num">13</span> Your Data &amp; Privacy</h2>
+    <div class="divider"></div>
+
+    <div class="card-grid">
+        <div class="card">
+            <div class="card-icon">📦</div>
+            <h3>Where is data stored?</h3>
+            <p>In your browser's <code>localStorage</code> — physically on your device. Nowhere else.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">🌐</div>
+            <h3>Network requests</h3>
+            <p>Only one: loading SortableJS from a CDN on first visit. After that, it's cached. No data ever leaves your device.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">🗑️</div>
+            <h3>Deleting data</h3>
+            <p>Clear your browser's site data for this page, or use the browser's developer tools → Application → localStorage → Clear.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">⚠️</div>
+            <h3>Storage limits</h3>
+            <p>Browsers allow ~5–10 MB per origin. Export to JSON regularly if you have many tasks or attachments.</p>
+        </div>
+    </div>
+</section>
+
+
+<!-- ── 14. POWER TIPS ─────────────────────────────────────────────────────── -->
+<section id="tips">
+    <h2><span class="section-num">14</span> Power User Tips</h2>
+    <div class="divider"></div>
+
+    <div class="steps">
+        <div class="step">
+            <div class="step-num">💡</div>
+            <div class="step-content">
+                <h3>Combine priority + tags in one line</h3>
+                <p><code>Deploy release !h #devops #release-1.4</code> — creates a high-priority task with two tags instantly.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">💡</div>
+            <div class="step-content">
+                <h3>Use tags as projects</h3>
+                <p>Tags like <code>#q1-goals</code> or <code>#client-acme</code> act as lightweight project buckets you can filter on.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">💡</div>
+            <div class="step-content">
+                <h3>Weekly JSON backup</h3>
+                <p>Press <kbd>Alt+E</kbd> → Export JSON → save to Google Drive / Dropbox / iCloud. Takes 5 seconds.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">💡</div>
+            <div class="step-content">
+                <h3>Import from plain text</h3>
+                <p>Copy a bullet list from any notes app, paste into the Import area, and TaskFlow will parse each line as a task.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">💡</div>
+            <div class="step-content">
+                <h3>Share across devices via JSON</h3>
+                <p>Export on device A, open TaskFlow on device B, import the file. Poor man's sync — but it works.</p>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">💡</div>
+            <div class="step-content">
+                <h3>Print a daily task list</h3>
+                <p>Filter by tag or priority, select the tasks you want, click Print. A clean, no-chrome task sheet to work from.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+</div><!-- /wrapper -->
+
+<footer>
+    <p>TaskFlow User Guide &nbsp;·&nbsp; Open in <a href="index.html">TaskFlow →</a></p>
+    <p style="margin-top:6px;opacity:0.6">Data stays on your device. Always.</p>
+</footer>
+
+</body>
+</html>
